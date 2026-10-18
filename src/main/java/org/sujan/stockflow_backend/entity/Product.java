@@ -1,26 +1,32 @@
 package org.sujan.stockflow_backend.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Positive;
-import org.springframework.beans.factory.annotation.Value;
+
+import java.math.BigDecimal;
 
 @Entity
-@Table(name = "products")
+@Table(name = "products", indexes = {
+        @Index(name = "idx_products_tenant", columnList = "tenant_id"),
+        @Index(name = "idx_products_tenant_name", columnList = "tenant_id, name")
+})
 public class Product {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable = false)
+
+    @Column(nullable = false, length = 120)
     private String name;
-    @Column(nullable = false)
+
+    @Column(nullable = false, length = 60)
     private String category;
 
-    @Column(nullable = false)
-    @Positive(message = "Price must be a positive.")
-    private double price;
+    // BigDecimal, never double, for money (no 0.1 + 0.2 rounding surprises)
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal price;
 
-    private Integer stockQuantity;
+    @Column(nullable = false)
+    private int stockQuantity;
 
     @Column(name = "tenant_id", nullable = false)
     private Long tenantId;
@@ -28,58 +34,28 @@ public class Product {
     public Product() {
     }
 
-    public Product(String name, String category, double price, Integer stockQuantity) {
+    public Product(String name, String category, BigDecimal price, int stockQuantity) {
         this.name = name;
         this.category = category;
         this.price = price;
         this.stockQuantity = stockQuantity;
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public String getName() {
-        return name;
-    }
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 
-    public String getCategory() {
-        return category;
-    }
+    public int getStockQuantity() { return stockQuantity; }
+    public void setStockQuantity(int stockQuantity) { this.stockQuantity = stockQuantity; }
 
-    public void setCategory(String category) {
-        this.category = category;
-    }
-
-    public double getPrice() {
-        return price;
-    }
-
-    public void setPrice(double price) {
-        this.price = price;
-    }
-
-    public Integer getStockQuantity() {
-        return stockQuantity;
-    }
-
-    public void setStockQuantity(Integer stockQuantity) {
-        this.stockQuantity = stockQuantity;
-    }
-
-    public Long getTenantId() {
-        return tenantId;
-    }
-
-    public void setTenantId(Long tenantId) {
-        this.tenantId = tenantId;
-    }
+    public Long getTenantId() { return tenantId; }
+    public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
 }

@@ -1,37 +1,18 @@
 package org.sujan.stockflow_backend.dto;
 
-public class ProductResponse {
-    private Long id;
-    private String name;
-    private String category;
-    private double price;
-    private Integer stockQuantity;
+import org.sujan.stockflow_backend.entity.Product;
 
-    public ProductResponse(Long id, String name, String category, double price, Integer stockQuantity) {
-        this.id = id;
-        this.name = name;
-        this.category = category;
-        this.price = price;
-        this.stockQuantity = stockQuantity;
-    }
+import java.math.BigDecimal;
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getCategory() {
-        return category;
-    }
-
-    public double getPrice() {
-        return price;
-    }
-
-    public Integer getStockQuantity() {
-        return stockQuantity;
+public record ProductResponse(
+        Long id,
+        String name,
+        String category,
+        BigDecimal price,
+        int stockQuantity
+) {
+    public static ProductResponse from(Product p) {
+        return new ProductResponse(p.getId(), p.getName(), p.getCategory(),
+                p.getPrice(), p.getStockQuantity());
     }
 }

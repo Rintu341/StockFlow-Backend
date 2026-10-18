@@ -1,40 +1,31 @@
 package org.sujan.stockflow_backend.dto;
 
-public class ProductRequest {
-    private String name;
-    private String category;
-    private double price;
-    private Integer stockQuantity;
+import jakarta.validation.constraints.*;
 
-    public String getName() {
-        return name;
-    }
+import java.math.BigDecimal;
 
-    public void setName(String name) {
-        this.name = name;
-    }
+/**
+ * Used for both create and update. It deliberately has NO id and NO tenantId,
+ * so a client can never choose which row it overwrites or which tenant owns it.
+ */
+public record ProductRequest(
 
-    public String getCategory() {
-        return category;
-    }
+        @NotBlank(message = "Product name is required")
+        @Size(max = 120, message = "Product name must be at most 120 characters")
+        String name,
 
-    public void setCategory(String category) {
-        this.category = category;
-    }
+        @NotBlank(message = "Category is required")
+        @Size(max = 60, message = "Category must be at most 60 characters")
+        String category,
 
-    public double getPrice() {
-        return price;
-    }
+        @NotNull(message = "Price is required")
+        @Positive(message = "Price must be greater than zero")
+        @Digits(integer = 10, fraction = 2, message = "Price can have at most 2 decimal places")
+        BigDecimal price,
 
-    public void setPrice(double price) {
-        this.price = price;
-    }
-
-    public Integer getStockQuantity() {
-        return stockQuantity;
-    }
-
-    public void setStockQuantity(Integer stockQuantity) {
-        this.stockQuantity = stockQuantity;
-    }
+        @NotNull(message = "Stock quantity is required")
+        @PositiveOrZero(message = "Stock quantity can't be negative")
+        @Max(value = 100_000_000, message = "Stock quantity is too large")
+        Integer stockQuantity
+) {
 }
