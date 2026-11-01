@@ -3,29 +3,28 @@ package org.sujan.stockflow_backend.dto;
 import org.sujan.stockflow_backend.entity.Order;
 import org.sujan.stockflow_backend.entity.OrderStatus;
 
+import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
-public class OrderResponse {
-
-    private Long id;
-    private OrderStatus status;
-    private Instant createdAt;
-    private List<OrderItemResponse> items;
-
-    public OrderResponse(Order order) {
-        this.id = order.getId();
-        this.status = order.getStatus();
-        this.createdAt = order.getCreatedAt();
-        this.items = order.getItems().stream()
-                .map(OrderItemResponse::new)
-                .collect(Collectors.toList());
+/** Full order, used for the detail screen and as the result of create and status changes. */
+public record OrderResponse(
+        Long id,
+        String customerName,
+        OrderStatus status,
+        Instant createdAt,
+        int itemsCount,
+        BigDecimal total,
+        List<OrderItemResponse> items
+) {
+    public static OrderResponse from(Order order) {
+        List<OrderItemResponse> items = order.getItems().stream()
+                .map(OrderItemResponse::from)
+                .toList();
+        BigDecimal total = items.stream()
+                .map(OrderItemResponse::lineTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new OrderResponse(order.getId(), order.getCustomerName(), order.getStatus(),
+                order.getCreatedAt(), items.size(), total, items);
     }
-
-    public Long getId() { return id; }
-    public OrderStatus getStatus() { return status; }
-    public Instant getCreatedAt() { return createdAt; }
-    public List<OrderItemResponse> getItems() { return items; }
 }

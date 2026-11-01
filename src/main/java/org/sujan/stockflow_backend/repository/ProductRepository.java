@@ -3,11 +3,13 @@ package org.sujan.stockflow_backend.repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.sujan.stockflow_backend.entity.Product;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,8 +22,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     long countByTenantId(Long tenantId);
 
-    // One query that includes the tenant: another tenant's product simply isn't found (-> 404)
     Optional<Product> findByIdAndTenantId(Long id, Long tenantId);
+
+    List<Product> findAllByIdInAndTenantId(Collection<Long> ids, Long tenantId);
 
     Page<Product> findByTenantId(Long tenantId, Pageable pageable);
 
@@ -37,4 +40,13 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("select count(oi) from OrderItem oi where oi.product.id = :productId")
     long countOrderItemsByProductId(@Param("productId") Long productId);
+
+    @Modifying
+    @Query("""
+            update Product p set p.stockQuantity = p.stockQuantity - :qty
+            where p.id = :id and p.tenantId = :tenantId and p.stockQuantity >= :qty
+            """)
+    int deductStock(@Param("id") Long id,
+                    @Param("tenantId") Long tenantId,
+                    @Param("qty") int qty);
 }

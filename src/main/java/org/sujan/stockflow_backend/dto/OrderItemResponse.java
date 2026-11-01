@@ -2,19 +2,27 @@ package org.sujan.stockflow_backend.dto;
 
 import org.sujan.stockflow_backend.entity.OrderItem;
 
-public class OrderItemResponse {
+import java.math.BigDecimal;
 
-    private Long productId;
-    private String productName;
-    private Integer quantity;
-
-    public OrderItemResponse(OrderItem item) {
-        this.productId = item.getProduct().getId();
-        this.productName = item.getProduct().getName();
-        this.quantity = item.getQuantity();
+public record OrderItemResponse(
+        Long productId,
+        String productName,
+        int quantity,
+        BigDecimal unitPrice,
+        BigDecimal lineTotal
+) {
+    public static OrderItemResponse from(OrderItem item) {
+        BigDecimal unit = unitPriceOf(item);
+        return new OrderItemResponse(
+                item.getProduct().getId(),
+                item.getProduct().getName(),
+                item.getQuantity(),
+                unit,
+                unit.multiply(BigDecimal.valueOf(item.getQuantity())));
     }
 
-    public Long getProductId() { return productId; }
-    public String getProductName() { return productName; }
-    public Integer getQuantity() { return quantity; }
+    /** The price saved on the order line; falls back to the product's price for very old rows. */
+    public static BigDecimal unitPriceOf(OrderItem item) {
+        return item.getUnitPrice() != null ? item.getUnitPrice() : item.getProduct().getPrice();
+    }
 }

@@ -1,9 +1,10 @@
 package org.sujan.stockflow_backend.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
-
+@BatchSize(size = 50)
 @Entity
 @Table(name = "products", indexes = {
         @Index(name = "idx_products_tenant", columnList = "tenant_id"),
