@@ -78,4 +78,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> passwordReuse(PasswordReuseException ex) {
         return build(HttpStatus.BAD_REQUEST, "PASSWORD_REUSED", ex.getMessage());
     }
+
+    @ExceptionHandler(InvalidCodeException.class)
+    public ResponseEntity<ApiError> invalidCode(InvalidCodeException ex) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_CODE", ex.getMessage());
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ApiError> rateLimited(RateLimitExceededException ex) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS", ex.getMessage());
+    }
 }

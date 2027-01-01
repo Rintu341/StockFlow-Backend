@@ -55,7 +55,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/register-tenant", "/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/register-tenant", "/api/auth/login","/api/auth/forgot-password","/api/auth/set-password").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -6,6 +6,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.sujan.stockflow_backend.dto.*;
+import org.sujan.stockflow_backend.entity.AccountStatus;
 import org.sujan.stockflow_backend.entity.Role;
 import org.sujan.stockflow_backend.entity.Tenant;
 import org.sujan.stockflow_backend.entity.User;
@@ -101,6 +102,10 @@ public class UserService {
 
         boolean passwordMatches = passwordEncoder.matches(request.getPassword(), user.getPassword());
         if (!passwordMatches) {
+            throw new InvalidCredentialsException("Invalid email or password");
+        }
+
+        if (user.getStatus() != AccountStatus.ACTIVE) {
             throw new InvalidCredentialsException("Invalid email or password");
         }
 

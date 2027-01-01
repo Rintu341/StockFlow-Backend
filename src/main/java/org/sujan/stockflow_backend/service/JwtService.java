@@ -22,6 +22,7 @@ public class JwtService {
 
     public JwtService() {
         this.secret = System.getenv("JWT_SECRET");
+        System.out.println(this.secret);
         if (this.secret == null || this.secret.isBlank()) {
             throw new IllegalStateException("JWT_SECRET environment variable not set");
         }

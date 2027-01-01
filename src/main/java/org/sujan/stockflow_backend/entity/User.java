@@ -29,6 +29,10 @@ public class User {
     @Column(name = "tenant_id", nullable = false)
     private Long tenantId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private AccountStatus status = AccountStatus.ACTIVE;
+
     public User() {
     }
 
@@ -96,4 +100,6 @@ public class User {
     public void setMustChangePassword(boolean mustChangePassword) {
         this.mustChangePassword = mustChangePassword;
     }
+    public AccountStatus getStatus() { return status; }
+    public void setStatus(AccountStatus status) { this.status = status; }
 }
